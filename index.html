@@ -53,7 +53,7 @@
           <span id="active-pair-label" class="text-xs font-bold text-white">BTC-USD</span>
           <span class="text-[11px] text-slate-400 hidden sm:inline">1M CANDLES + 15M SECTIONS</span>
           <span class="text-[11px] text-amber-400">━ PTB</span>
-          <span class="text-[11px] text-blue-400">┆ 15m Split</span>
+          <span class="text-[11px] text-white font-semibold">│ 15m Split</span>
         </div>
         <div class="flex items-center gap-2 text-xs">
           <span id="prev-15m-hl" class="text-slate-400 text-[11px] tabular-nums">Prev 15m H/L: -- / --</span>
@@ -122,6 +122,9 @@
 
           </div>
         </div>
+
+        <!-- Solid White 15-Minute Vertical Line Overlay Canvas -->
+        <canvas id="vertical-lines-canvas" class="absolute inset-0 z-10 pointer-events-none"></canvas>
 
         <!-- Full-Area Chart Container -->
         <div id="chart-container" class="w-full h-full"></div>
@@ -214,6 +217,48 @@
     let roundSweptLow = false;
     let roundSweptHigh = false;
 
+    function draw15mVerticalLines() {
+      const canvas = document.getElementById('vertical-lines-canvas');
+      const container = document.getElementById('chart-container');
+      if (!canvas || !container || !chart || !candles.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const priceScaleWidth = chart.priceScale('right').width() || 60;
+      const plotWidth = rect.width - priceScaleWidth;
+      const plotHeight = rect.height - 26;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([]);
+
+      for (const c of candles) {
+        if (c.time % 900 === 0) {
+          const x = chart.timeScale().timeToCoordinate(c.time);
+          if (x !== null && x >= 0 && x <= plotWidth) {
+            const alignedX = Math.round(x) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(alignedX, 0);
+            ctx.lineTo(alignedX, plotHeight);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     function initChart() {
       const container = document.getElementById('chart-container');
       chart = LightweightCharts.createChart(container, {
@@ -240,11 +285,16 @@
       });
       volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
 
+      chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+        requestAnimationFrame(draw15mVerticalLines);
+      });
+
       const resizeObserver = new ResizeObserver(entries => {
         for (let entry of entries) {
           const { width, height } = entry.contentRect;
           if (width > 0 && height > 0) {
             chart.applyOptions({ width, height });
+            requestAnimationFrame(draw15mVerticalLines);
           }
         }
       });
@@ -314,13 +364,14 @@
           markers.push({
             time: c.time,
             position: 'aboveBar',
-            color: '#60a5fa',
+            color: '#ffffff',
             shape: 'arrowDown',
             text: `${hh}:${mm} PTB`
           });
         }
       }
       candleSeries.setMarkers(markers);
+      requestAnimationFrame(draw15mVerticalLines);
     }
 
     function updateSetupGrade() {
@@ -440,6 +491,7 @@
         updatePTBLine();
         apply15mSectionMarkers();
         chart.timeScale().fitContent();
+        requestAnimationFrame(draw15mVerticalLines);
         return true;
       } catch (err) {
         if (token === switchToken) {
@@ -634,6 +686,7 @@
           value: last.volume,
           color: last.close >= last.open ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'
         });
+        requestAnimationFrame(draw15mVerticalLines);
       }
 
       if (currentPTB !== null) {

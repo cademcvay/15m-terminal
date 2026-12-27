@@ -24,7 +24,7 @@
       <div class="flex items-center gap-2">
         <span id="conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
         <h1 class="font-bold text-sm sm:text-base tracking-wide text-white">15M EDGE TERMINAL</h1>
-        <span class="text-[11px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">COINBASE LIVE</span>
+        <span id="source-badge" class="text-[11px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">COINBASE LIVE</span>
       </div>
 
       <!-- Quick Market Switcher -->
@@ -48,7 +48,7 @@
       <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
         <div class="text-[11px] text-slate-400 flex justify-between">
           <span id="active-pair-label">BTC-USD</span>
-          <span id="feed-status" class="text-emerald-400">Connecting...</span>
+          <span id="feed-status" class="text-amber-400">Connecting...</span>
         </div>
         <div id="live-price" class="text-lg sm:text-xl font-bold text-white tabular-nums mt-0.5">--</div>
       </div>
@@ -158,12 +158,17 @@
   </main>
 
   <script>
-    const API_BASE = 'https://' + 'api.exchange.' + 'coinbase.com';
-    const WS_URL = 'wss://' + 'ws-feed.exchange.' + 'coinbase.com';
+    const CB_API = 'https://' + 'api.exchange.' + 'coinbase.com';
+    const CB_WS_PRIMARY = 'wss://' + 'ws-feed.exchange.' + 'coinbase.com';
+    const CB_WS_ADV = 'wss://' + 'advanced-trade-ws.' + 'coinbase.com';
 
     let currentPair = 'BTC-USD';
+    let switchToken = 0;
     let ws = null;
+    let reconnectTimer = null;
     let obPollTimer = null;
+    let tickerFallbackTimer = null;
+
     let chart = null;
     let candleSeries = null;
     let volumeSeries = null;
@@ -174,6 +179,7 @@
     let manualPTB = false;
     let currentRoundStartSec = null;
     let roundCVD = 0;
+    let lastTradeId = null;
     let prev15mHigh = null;
     let prev15mLow = null;
 
@@ -279,10 +285,12 @@
       candleSeries.setMarkers(markers);
     }
 
-    async function loadHistoricalCandles(pair) {
+    async function loadHistoricalCandles(pair, token) {
       try {
-        const res = await fetch(`${API_BASE}/products/${pair}/candles?granularity=60`);
+        const res = await fetch(`${CB_API}/products/${pair}/candles?granularity=60`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const raw = await res.json();
+        if (token !== switchToken) return false;
         if (!Array.isArray(raw)) throw new Error('Invalid pair');
 
         candles = raw.slice(0, 180).reverse().map(r => ({
@@ -306,77 +314,178 @@
         const startCandle = candles.find(c => c.time === currentRoundStartSec) || candles[candles.length - 1];
         if (!manualPTB && startCandle) currentPTB = startCandle.open;
 
+        if (candles.length > 0) {
+          const latest = candles[candles.length - 1];
+          handleLivePriceTick(latest.close, latest.time, 0, true);
+        }
+
         updatePTBLine();
         apply15mSectionMarkers();
         computePrev15mRange(candles);
         chart.timeScale().fitContent();
+        return true;
       } catch (err) {
-        document.getElementById('feed-status').textContent = 'Pair not found';
-        document.getElementById('feed-status').className = 'text-rose-400';
+        if (token === switchToken) {
+          document.getElementById('feed-status').textContent = 'Pair not found';
+          document.getElementById('feed-status').className = 'text-rose-400';
+        }
+        return false;
       }
     }
 
-    async function fetchOrderBookSnapshot(pair) {
+    async function fetchOrderBookSnapshot(pair, token) {
       try {
-        const res = await fetch(`${API_BASE}/products/${pair}/book?level=2`);
+        const res = await fetch(`${CB_API}/products/${pair}/book?level=2`);
+        if (!res.ok) return;
         const data = await res.json();
-        if (!data.bids || !data.asks) return;
+        if (token !== switchToken || !data.bids || !data.asks) return;
         bidsList = data.bids.slice(0, 10).map(([p, s]) => [parseFloat(p), parseFloat(s)]);
         asksList = data.asks.slice(0, 10).map(([p, s]) => [parseFloat(p), parseFloat(s)]);
         renderOrderBook();
       } catch (e) {}
     }
 
-    function startOrderBookPolling(pair) {
-      if (obPollTimer) clearInterval(obPollTimer);
-      fetchOrderBookSnapshot(pair);
-      obPollTimer = setInterval(() => fetchOrderBookSnapshot(pair), 1000);
+    async function pollRestTickerFallback(pair, token) {
+      try {
+        const res = await fetch(`${CB_API}/products/${pair}/ticker`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (token !== switchToken || !data.price) return;
+
+        const price = parseFloat(data.price);
+        const size = parseFloat(data.size || 0);
+        const tradeSec = data.time ? Math.floor(new Date(data.time).getTime() / 1000) : Math.floor(Date.now() / 1000);
+
+        if (data.trade_id && data.trade_id !== lastTradeId) {
+          lastTradeId = data.trade_id;
+          if (data.side === 'sell') roundCVD += size;
+          else if (data.side === 'buy') roundCVD -= size;
+          updateCVDUI();
+        }
+
+        handleLivePriceTick(price, tradeSec, size, false);
+
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          document.getElementById('feed-status').textContent = 'LIVE (REST)';
+          document.getElementById('feed-status').className = 'text-emerald-400 font-semibold';
+          document.getElementById('conn-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        }
+      } catch (e) {}
     }
 
-    function connectWebSocket(pair) {
-      if (ws) { ws.close(); ws = null; }
-      roundCVD = 0;
+    function startPollingLoops(pair, token) {
+      if (obPollTimer) clearInterval(obPollTimer);
+      if (tickerFallbackTimer) clearInterval(tickerFallbackTimer);
+
+      fetchOrderBookSnapshot(pair, token);
+      obPollTimer = setInterval(() => fetchOrderBookSnapshot(pair, token), 1000);
+
+      pollRestTickerFallback(pair, token);
+      tickerFallbackTimer = setInterval(() => pollRestTickerFallback(pair, token), 1200);
+    }
+
+    function connectWebSocket(pair, token, useAdvancedFallback = false) {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      if (ws) {
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onerror = null;
+        ws.onclose = null;
+        try { ws.close(); } catch (e) {}
+        ws = null;
+      }
+
+      if (token !== switchToken) return;
 
       document.getElementById('feed-status').textContent = 'Connecting...';
       document.getElementById('feed-status').className = 'text-amber-400';
 
-      ws = new WebSocket(WS_URL);
+      const targetUrl = useAdvancedFallback ? CB_WS_ADV : CB_WS_PRIMARY;
+      const socket = new WebSocket(targetUrl);
+      ws = socket;
 
-      ws.onopen = () => {
+      socket.onopen = () => {
+        if (token !== switchToken || ws !== socket) {
+          try { socket.close(); } catch (e) {}
+          return;
+        }
         document.getElementById('feed-status').textContent = 'LIVE';
         document.getElementById('feed-status').className = 'text-emerald-400 font-semibold';
         document.getElementById('conn-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
 
-        ws.send(JSON.stringify({
-          type: 'subscribe',
-          product_ids: [pair],
-          channels: ['ticker', 'matches']
-        }));
+        if (!useAdvancedFallback) {
+          socket.send(JSON.stringify({
+            type: 'subscribe',
+            product_ids: [pair],
+            channels: ['ticker', 'matches']
+          }));
+        } else {
+          socket.send(JSON.stringify({
+            type: 'subscribe',
+            product_ids: [pair],
+            channel: 'ticker'
+          }));
+          socket.send(JSON.stringify({
+            type: 'subscribe',
+            product_ids: [pair],
+            channel: 'market_trades'
+          }));
+        }
       };
 
-      ws.onmessage = (event) => {
+      socket.onmessage = (event) => {
+        if (token !== switchToken || ws !== socket) return;
         const msg = JSON.parse(event.data);
 
+        // Exchange WS format
         if (msg.type === 'ticker' && msg.price) {
           const price = parseFloat(msg.price);
           const tradeSec = msg.time ? Math.floor(new Date(msg.time).getTime() / 1000) : Math.floor(Date.now() / 1000);
-          handleLivePriceTick(price, tradeSec, parseFloat(msg.last_size || 0));
+          handleLivePriceTick(price, tradeSec, parseFloat(msg.last_size || 0), false);
         } else if (msg.type === 'match' && msg.price) {
           const size = parseFloat(msg.size);
           if (msg.side === 'sell') roundCVD += size;
           else if (msg.side === 'buy') roundCVD -= size;
           updateCVDUI();
         }
+        // Advanced Trade WS fallback format
+        else if (msg.channel === 'ticker' && msg.events) {
+          msg.events.forEach(ev => {
+            (ev.tickers || []).forEach(t => {
+              if (t.price) {
+                const tradeSec = msg.timestamp ? Math.floor(new Date(msg.timestamp).getTime() / 1000) : Math.floor(Date.now() / 1000);
+                handleLivePriceTick(parseFloat(t.price), tradeSec, 0, false);
+              }
+            });
+          });
+        } else if (msg.channel === 'market_trades' && msg.events) {
+          msg.events.forEach(ev => {
+            (ev.trades || []).forEach(tr => {
+              const size = parseFloat(tr.size || 0);
+              if (tr.side === 'BUY') roundCVD += size;
+              else if (tr.side === 'SELL') roundCVD -= size;
+              updateCVDUI();
+            });
+          });
+        }
       };
 
-      ws.onclose = () => {
-        document.getElementById('feed-status').textContent = 'Disconnected';
-        document.getElementById('feed-status').className = 'text-rose-400';
-        document.getElementById('conn-dot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      socket.onerror = () => {
+        if (token !== switchToken || ws !== socket) return;
+        if (!useAdvancedFallback) {
+          connectWebSocket(pair, token, true);
+        }
+      };
+
+      socket.onclose = () => {
+        if (token !== switchToken || ws !== socket) return;
+        reconnectTimer = setTimeout(() => {
+          if (token === switchToken) connectWebSocket(pair, token, !useAdvancedFallback);
+        }, 2500);
       };
     }
 
-    function handleLivePriceTick(price, unixSec, size) {
+    function handleLivePriceTick(price, unixSec, size, isInit) {
       const dec = getDecimals(price);
       document.getElementById('live-price').textContent = '$' + price.toFixed(dec);
 
@@ -389,25 +498,27 @@
         apply15mSectionMarkers();
       }
 
-      const minuteSec = Math.floor(unixSec / 60) * 60;
-      let last = candles[candles.length - 1];
-      if (!last || minuteSec > last.time) {
-        last = { time: minuteSec, open: price, high: price, low: price, close: price, volume: size };
-        candles.push(last);
-        if (minuteSec % 900 === 0) apply15mSectionMarkers();
-      } else {
-        last.high = Math.max(last.high, price);
-        last.low = Math.min(last.low, price);
-        last.close = price;
-        last.volume += size;
-      }
+      if (!isInit) {
+        const minuteSec = Math.floor(unixSec / 60) * 60;
+        let last = candles[candles.length - 1];
+        if (!last || minuteSec > last.time) {
+          last = { time: minuteSec, open: price, high: price, low: price, close: price, volume: size };
+          candles.push(last);
+          if (minuteSec % 900 === 0) apply15mSectionMarkers();
+        } else {
+          last.high = Math.max(last.high, price);
+          last.low = Math.min(last.low, price);
+          last.close = price;
+          last.volume += size;
+        }
 
-      candleSeries.update({ time: last.time, open: last.open, high: last.high, low: last.low, close: last.close });
-      volumeSeries.update({
-        time: last.time,
-        value: last.volume,
-        color: last.close >= last.open ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'
-      });
+        candleSeries.update({ time: last.time, open: last.open, high: last.high, low: last.low, close: last.close });
+        volumeSeries.update({
+          time: last.time,
+          value: last.volume,
+          color: last.close >= last.open ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'
+        });
+      }
 
       if (currentPTB !== null) {
         const diff = price - currentPTB;
@@ -558,10 +669,19 @@
     }
 
     async function switchMarket(pair) {
+      const token = ++switchToken;
       currentPair = pair.toUpperCase().trim();
       manualPTB = false;
       currentPTB = null;
+      roundCVD = 0;
+      lastTradeId = null;
+      bidsList = [];
+      asksList = [];
+
       document.getElementById('active-pair-label').textContent = currentPair;
+      document.getElementById('live-price').textContent = '--';
+      document.getElementById('ptb-delta').textContent = '--';
+      document.getElementById('cvd-value').textContent = '0.00';
 
       document.querySelectorAll('.pair-btn').forEach(btn => {
         if (btn.dataset.pair === currentPair) {
@@ -571,9 +691,11 @@
         }
       });
 
-      await loadHistoricalCandles(currentPair);
-      startOrderBookPolling(currentPair);
-      connectWebSocket(currentPair);
+      const ok = await loadHistoricalCandles(currentPair, token);
+      if (!ok || token !== switchToken) return;
+
+      startPollingLoops(currentPair, token);
+      connectWebSocket(currentPair, token, false);
     }
 
     function handleCustomPair(e) {

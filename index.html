@@ -19,8 +19,8 @@
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
   <!-- SLIM TOP NAVIGATION & ASSET BAR -->
-  <header class="bg-slate-900 border-b border-slate-800 px-3 py-1.5 shrink-0 z-30">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+  <header class="bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 py-1.5 shrink-0 z-30">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
       <div class="flex items-center gap-2">
         <span id="conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
         <h1 class="font-bold text-xs sm:text-sm tracking-wide text-white">15M EDGE TERMINAL</h1>
@@ -28,13 +28,13 @@
       </div>
 
       <!-- Quick Market Switcher -->
-      <div class="flex items-center gap-1.5 overflow-x-auto">
-        <button onclick="switchMarket('BTC-USD')" data-pair="BTC-USD" class="pair-btn px-2.5 py-1 text-xs font-semibold rounded bg-blue-600 text-white">BTC</button>
-        <button onclick="switchMarket('ETH-USD')" data-pair="ETH-USD" class="pair-btn px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700">ETH</button>
-        <button onclick="switchMarket('SOL-USD')" data-pair="SOL-USD" class="pair-btn px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700">SOL</button>
-        <button onclick="switchMarket('XRP-USD')" data-pair="XRP-USD" class="pair-btn px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700">XRP</button>
-        <form onsubmit="handleCustomPair(event)" class="flex items-center ml-1">
-          <input id="custom-pair" type="text" placeholder="e.g. DOGE-USD" class="w-24 sm:w-28 bg-slate-950 border border-slate-700 rounded-l px-2 py-1 text-xs text-white uppercase focus:outline-none focus:border-blue-500" />
+      <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+        <button onclick="switchMarket('BTC-USD')" data-pair="BTC-USD" class="pair-btn px-2 sm:px-2.5 py-1 text-xs font-semibold rounded bg-blue-600 text-white">BTC</button>
+        <button onclick="switchMarket('ETH-USD')" data-pair="ETH-USD" class="pair-btn px-2 sm:px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700">ETH</button>
+        <button onclick="switchMarket('SOL-USD')" data-pair="SOL-USD" class="pair-btn px-2 sm:px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700">SOL</button>
+        <button onclick="switchMarket('XRP-USD')" data-pair="XRP-USD" class="pair-btn px-2 sm:px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700">XRP</button>
+        <form onsubmit="handleCustomPair(event)" class="flex items-center ml-0.5 sm:ml-1">
+          <input id="custom-pair" type="text" placeholder="DOGE-USD" class="w-20 sm:w-28 bg-slate-950 border border-slate-700 rounded-l px-2 py-1 text-xs text-white uppercase focus:outline-none focus:border-blue-500" />
           <button type="submit" class="bg-slate-800 hover:bg-slate-700 border border-l-0 border-slate-700 rounded-r px-2 py-1 text-xs font-semibold text-slate-200">Go</button>
         </form>
       </div>
@@ -42,100 +42,98 @@
   </header>
 
   <!-- MAIN WORKSPACE: EXPANDED CHART (LEFT) + ORDER BOOK & CHECKLIST (RIGHT) -->
-  <main class="max-w-[1600px] w-full mx-auto flex-1 min-h-0 p-2 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+  <main class="max-w-[1600px] w-full mx-auto flex-1 min-h-0 p-1.5 sm:p-2 grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-2.5">
 
-    <!-- LEFT: FULL-HEIGHT CANDLESTICK CHART WITH EMBEDDED TELEMETRY HUD -->
-    <div class="lg:col-span-9 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden min-h-[540px] lg:min-h-0">
+    <!-- LEFT: FULL-HEIGHT CANDLESTICK CHART + RESPONSIVE TELEMETRY HUD -->
+    <div class="lg:col-span-9 bg-slate-900 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
 
       <!-- Compact Chart Legend Strip -->
-      <div class="px-3 py-1.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-slate-900/90">
-        <div class="flex items-center gap-2.5">
+      <div class="px-2.5 sm:px-3 py-1.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-slate-900/90">
+        <div class="flex items-center gap-2 sm:gap-2.5">
           <span id="active-pair-label" class="text-xs font-bold text-white">BTC-USD</span>
-          <span class="text-[11px] text-slate-400 hidden sm:inline">1M CANDLES + 15M SECTIONS</span>
+          <span class="text-[11px] text-slate-400 hidden md:inline">1M CANDLES + 15M SECTIONS</span>
           <span class="text-[11px] text-amber-400">━ PTB</span>
           <span class="text-[11px] text-white font-semibold">│ 15m Split</span>
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <span id="prev-15m-hl" class="text-slate-400 text-[11px] tabular-nums">Prev 15m H/L: -- / --</span>
+          <span id="prev-15m-hl" class="text-slate-400 text-[10px] sm:text-[11px] tabular-nums">Prev 15m H/L: -- / --</span>
         </div>
       </div>
 
-      <!-- Chart Canvas + Embedded Floating HUD Strip -->
-      <div class="relative flex-1 w-full min-h-[460px]">
-        <!-- Embedded 6-Box HUD Bar Inside Top of Chart Window -->
-        <div class="absolute top-2 left-2 right-14 z-20 pointer-events-none">
-          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-1.5">
+      <!-- 6-Box Telemetry HUD: Docked cleanly above chart on Mobile/Tablet, Floating inside chart on Desktop (lg+) -->
+      <div class="relative flex-1 flex flex-col w-full min-h-0">
+        <div class="p-1.5 sm:p-2 bg-slate-950/60 border-b border-slate-800/80 lg:border-b-0 lg:bg-transparent lg:p-0 lg:absolute lg:top-2 lg:left-2 lg:right-16 z-20 lg:pointer-events-none shrink-0">
+          <div class="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
 
             <!-- 1. Spot Price -->
-            <div class="pointer-events-auto bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1.5 shadow-lg">
-              <div class="text-[10px] text-slate-400 leading-none">SPOT PRICE</div>
-              <div id="live-price" class="text-sm sm:text-base font-bold text-white tabular-nums mt-0.5 leading-tight">--</div>
+            <div class="lg:pointer-events-auto bg-slate-950/90 lg:bg-slate-950/80 lg:backdrop-blur-md border border-slate-800 rounded-lg px-2 py-1.5 shadow">
+              <div class="text-[9px] sm:text-[10px] text-slate-400 leading-none truncate">SPOT PRICE</div>
+              <div id="live-price" class="text-xs sm:text-base font-bold text-white tabular-nums mt-0.5 leading-tight truncate">--</div>
             </div>
 
             <!-- 2. Price to Beat (PTB) -->
-            <div class="pointer-events-auto bg-slate-950/80 backdrop-blur-md border border-amber-500/40 rounded-lg px-2 py-1.5 shadow-lg">
-              <div class="text-[10px] text-amber-400 flex justify-between items-center leading-none">
-                <span>PTB STRIKE</span>
+            <div class="lg:pointer-events-auto bg-slate-950/90 lg:bg-slate-950/80 lg:backdrop-blur-md border border-amber-500/40 rounded-lg px-2 py-1.5 shadow">
+              <div class="text-[9px] sm:text-[10px] text-amber-400 flex justify-between items-center leading-none">
+                <span>PTB</span>
                 <button onclick="resetPTBToAuto()" class="underline text-[9px] text-slate-400 hover:text-white">Auto</button>
               </div>
-              <input id="ptb-input" type="number" step="any" onchange="manualPTBOverride(this.value)" class="w-full bg-transparent text-sm sm:text-base font-bold text-amber-300 tabular-nums focus:outline-none border-b border-dashed border-amber-500/40 mt-0.5 leading-tight" />
+              <input id="ptb-input" type="number" step="any" onchange="manualPTBOverride(this.value)" class="w-full bg-transparent text-xs sm:text-base font-bold text-amber-300 tabular-nums focus:outline-none border-b border-dashed border-amber-500/40 mt-0.5 leading-tight" />
             </div>
 
             <!-- 3. Delta vs PTB -->
-            <div class="pointer-events-auto bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1.5 shadow-lg">
-              <div class="text-[10px] text-slate-400 leading-none">DELTA VS PTB</div>
-              <div id="ptb-delta" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-slate-300 leading-tight">--</div>
-              <div id="round-bias" class="text-[9px] font-semibold uppercase tracking-wider text-slate-400 leading-none mt-0.5">WAITING</div>
+            <div class="lg:pointer-events-auto bg-slate-950/90 lg:bg-slate-950/80 lg:backdrop-blur-md border border-slate-800 rounded-lg px-2 py-1.5 shadow">
+              <div class="text-[9px] sm:text-[10px] text-slate-400 leading-none truncate">DELTA PTB</div>
+              <div id="ptb-delta" class="text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-slate-300 leading-tight truncate">--</div>
+              <div id="round-bias" class="text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-slate-400 leading-none mt-0.5 truncate">WAITING</div>
             </div>
 
             <!-- 4. Round Clock -->
-            <div class="pointer-events-auto bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1.5 shadow-lg">
-              <div class="text-[10px] text-slate-400 flex justify-between leading-none">
+            <div class="lg:pointer-events-auto bg-slate-950/90 lg:bg-slate-950/80 lg:backdrop-blur-md border border-slate-800 rounded-lg px-2 py-1.5 shadow">
+              <div class="text-[9px] sm:text-[10px] text-slate-400 flex justify-between leading-none">
                 <span>CLOCK</span>
-                <span id="round-window" class="text-slate-500">--:--</span>
+                <span id="round-window" class="text-slate-500 hidden sm:inline">--:--</span>
               </div>
-              <div id="countdown-timer" class="text-sm sm:text-base font-bold text-white tabular-nums mt-0.5 leading-tight">15:00</div>
-              <div id="timing-phase" class="text-[9px] font-semibold text-emerald-400 leading-none mt-0.5 truncate">ACTIVE WINDOW</div>
+              <div id="countdown-timer" class="text-xs sm:text-base font-bold text-white tabular-nums mt-0.5 leading-tight">15:00</div>
+              <div id="timing-phase" class="text-[8px] sm:text-[9px] font-semibold text-emerald-400 leading-none mt-0.5 truncate">ACTIVE</div>
             </div>
 
             <!-- 5. 15M CVD & OB Bar -->
-            <div class="pointer-events-auto bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1.5 shadow-lg">
-              <div class="text-[10px] text-slate-400 flex justify-between leading-none">
-                <span>15M CVD</span>
+            <div class="lg:pointer-events-auto bg-slate-950/90 lg:bg-slate-950/80 lg:backdrop-blur-md border border-slate-800 rounded-lg px-2 py-1.5 shadow">
+              <div class="text-[9px] sm:text-[10px] text-slate-400 flex justify-between leading-none">
+                <span>CVD</span>
                 <span id="ob-imbalance-pct" class="font-semibold text-slate-300">50/50</span>
               </div>
-              <div id="cvd-value" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-slate-200 leading-tight">0.00</div>
+              <div id="cvd-value" class="text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-slate-200 leading-tight truncate">0.00</div>
               <div class="w-full bg-rose-500/40 h-1 rounded-full overflow-hidden mt-1">
                 <div id="ob-bid-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 50%"></div>
               </div>
             </div>
 
             <!-- 6. Live Setup Score (1 to 5) -->
-            <div id="grade-card" class="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-slate-700 rounded-lg px-2 py-1.5 shadow-lg transition-colors duration-200">
-              <div class="text-[10px] text-slate-400 flex justify-between items-center leading-none">
+            <div id="grade-card" class="lg:pointer-events-auto bg-slate-950/90 lg:bg-slate-950/85 lg:backdrop-blur-md border border-slate-700 rounded-lg px-2 py-1.5 shadow transition-colors duration-200">
+              <div class="text-[9px] sm:text-[10px] text-slate-400 flex justify-between items-center leading-none">
                 <span>GRADE</span>
-                <span id="grade-score" class="font-bold text-slate-200 tabular-nums">0 / 5</span>
+                <span id="grade-score" class="font-bold text-slate-200 tabular-nums">0/5</span>
               </div>
-              <div id="grade-title" class="text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-slate-400 leading-tight">WAIT / SKIP</div>
-              <div id="grade-sub" class="text-[9px] font-semibold uppercase tracking-wider text-slate-500 leading-none mt-0.5 truncate">NO ALIGNMENT</div>
+              <div id="grade-title" class="text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-slate-400 leading-tight truncate">WAIT</div>
+              <div id="grade-sub" class="text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-slate-500 leading-none mt-0.5 truncate">NO SETUP</div>
             </div>
 
           </div>
         </div>
 
-        <!-- Solid White 15-Minute Vertical Line Overlay Canvas -->
-        <canvas id="vertical-lines-canvas" class="absolute inset-0 z-10 pointer-events-none"></canvas>
-
-        <!-- Full-Area Chart Container -->
-        <div id="chart-container" class="w-full h-full"></div>
+        <!-- Chart Canvas Wrapper (Pure Chart Area - Zero Overlapping Boxes on Mobile) -->
+        <div id="chart-wrapper" class="relative w-full h-[380px] sm:h-[440px] lg:h-full lg:flex-1">
+          <div id="chart-container" class="w-full h-full"></div>
+        </div>
       </div>
     </div>
 
     <!-- RIGHT: LIVE ORDER BOOK DEPTH + 5-POINT CHECKLIST -->
-    <div class="lg:col-span-3 flex flex-col gap-2.5 min-h-0">
+    <div class="lg:col-span-3 flex flex-col gap-2 sm:gap-2.5 min-h-0">
 
       <!-- Live Order Book -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex-1 flex flex-col min-h-[300px]">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex-1 flex flex-col min-h-[280px]">
         <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-1.5 shrink-0">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Order Book (Top 10)</h2>
           <span id="spread-label" class="text-[11px] text-slate-400 tabular-nums">Spread: --</span>
@@ -194,6 +192,7 @@
     let candleSeries = null;
     let volumeSeries = null;
     let ptbPriceLine = null;
+    let vLineSeriesList = [];
 
     let candles = [];
     let currentPTB = null;
@@ -217,46 +216,52 @@
     let roundSweptLow = false;
     let roundSweptHigh = false;
 
-    function draw15mVerticalLines() {
-      const canvas = document.getElementById('vertical-lines-canvas');
-      const container = document.getElementById('chart-container');
-      if (!canvas || !container || !chart || !candles.length) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const rect = container.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
+    function clearNative15mLines() {
+      if (!chart || !vLineSeriesList.length) return;
+      for (const s of vLineSeriesList) {
+        try { chart.removeSeries(s); } catch (e) {}
       }
+      vLineSeriesList = [];
+    }
 
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, rect.width, rect.height);
+    // Native LightweightCharts Histogram Series pinned to full chart height (top: 0, bottom: 0)
+    // Because it is a real chart series, it moves & zooms synchronously at 60fps on iPhone/Android/PC!
+    function renderNative15mVerticalLines() {
+      if (!chart || !candles.length) return;
+      clearNative15mLines();
 
-      const priceScaleWidth = chart.priceScale('right').width() || 60;
-      const plotWidth = rect.width - priceScaleWidth;
-      const plotHeight = rect.height - 26;
+      const boundaryTimes = candles
+        .filter(c => c.time % 900 === 0)
+        .map(c => c.time);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 1.25;
-      ctx.setLineDash([]);
-
-      for (const c of candles) {
-        if (c.time % 900 === 0) {
-          const x = chart.timeScale().timeToCoordinate(c.time);
-          if (x !== null && x >= 0 && x <= plotWidth) {
-            const alignedX = Math.round(x) + 0.5;
-            ctx.beginPath();
-            ctx.moveTo(alignedX, 0);
-            ctx.lineTo(alignedX, plotHeight);
-            ctx.stroke();
-          }
-        }
+      for (const t of boundaryTimes) {
+        const vLine = chart.addHistogramSeries({
+          color: 'rgba(255, 255, 255, 0.85)',
+          priceScaleId: 'vline_scale_' + t,
+          lastValueVisible: false,
+          priceLineVisible: false,
+          crosshairMarkerVisible: false,
+          autoscaleInfoProvider: () => ({
+            priceRange: { minValue: 0, maxValue: 1 },
+          }),
+        });
+        chart.priceScale('vline_scale_' + t).applyOptions({
+          visible: false,
+          scaleMargins: { top: 0, bottom: 0 },
+        });
+        vLine.setData([{ time: t, value: 1, color: 'rgba(255, 255, 255, 0.85)' }]);
+        vLineSeriesList.push(vLine);
       }
-      ctx.restore();
+    }
+
+    function applyResponsiveChartMargins() {
+      if (!chart) return;
+      const isDesktop = window.innerWidth >= 1024;
+      chart.priceScale('right').applyOptions({
+        borderColor: '#334155',
+        autoScale: true,
+        scaleMargins: isDesktop ? { top: 0.16, bottom: 0.14 } : { top: 0.08, bottom: 0.14 }
+      });
     }
 
     function initChart() {
@@ -268,9 +273,14 @@
         rightPriceScale: {
           borderColor: '#334155',
           autoScale: true,
-          scaleMargins: { top: 0.16, bottom: 0.14 }
+          scaleMargins: window.innerWidth >= 1024 ? { top: 0.16, bottom: 0.14 } : { top: 0.08, bottom: 0.14 }
         },
-        timeScale: { borderColor: '#334155', timeVisible: true, secondsVisible: false },
+        timeScale: {
+          borderColor: '#334155',
+          timeVisible: true,
+          secondsVisible: false,
+          barSpacing: window.innerWidth < 640 ? 5 : 7,
+        },
       });
 
       candleSeries = chart.addCandlestickSeries({
@@ -282,19 +292,17 @@
       volumeSeries = chart.addHistogramSeries({
         priceFormat: { type: 'volume' },
         priceScaleId: '',
+        lastValueVisible: false,
+        priceLineVisible: false,
       });
       volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
-
-      chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
-        requestAnimationFrame(draw15mVerticalLines);
-      });
 
       const resizeObserver = new ResizeObserver(entries => {
         for (let entry of entries) {
           const { width, height } = entry.contentRect;
           if (width > 0 && height > 0) {
             chart.applyOptions({ width, height });
-            requestAnimationFrame(draw15mVerticalLines);
+            applyResponsiveChartMargins();
           }
         }
       });
@@ -366,12 +374,12 @@
             position: 'aboveBar',
             color: '#ffffff',
             shape: 'arrowDown',
-            text: `${hh}:${mm} PTB`
+            text: `${hh}:${mm}`
           });
         }
       }
       candleSeries.setMarkers(markers);
-      requestAnimationFrame(draw15mVerticalLines);
+      renderNative15mVerticalLines();
     }
 
     function updateSetupGrade() {
@@ -382,7 +390,7 @@
       const badgeEl = document.getElementById('checklist-badge');
 
       const dir = signalState.ptbDir !== 0 ? signalState.ptbDir : signalState.cvdDir;
-      const sideLabel = dir === 1 ? 'YES / UP' : (dir === -1 ? 'NO / DOWN' : 'NEUTRAL');
+      const sideLabel = dir === 1 ? 'YES' : (dir === -1 ? 'NO' : '--');
 
       let points = 0;
       if (signalState.isPrimeWindow) points++;
@@ -391,59 +399,61 @@
       if (dir !== 0 && signalState.obDir === dir) points++;
       if (dir !== 0 && signalState.sweepReclaim === dir) points++;
 
-      scoreEl.textContent = `${points} / 5`;
+      scoreEl.textContent = `${points}/5`;
       badgeEl.textContent = `${points}/5 PASS`;
 
       const coreAligned = signalState.isPrimeWindow && dir !== 0 && signalState.ptbDir === dir && signalState.cvdDir === dir;
       const cvdConflict = signalState.ptbDir !== 0 && signalState.cvdDir !== 0 && signalState.ptbDir !== signalState.cvdDir;
 
+      const baseDesktop = 'lg:pointer-events-auto lg:backdrop-blur-md rounded-lg px-2 py-1.5 shadow transition-colors duration-200 border ';
+
       if (!signalState.isPrimeWindow) {
-        card.className = 'pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-slate-700 rounded-lg px-2 py-1.5 shadow-lg';
-        titleEl.textContent = 'WAIT / LOCKOUT';
-        titleEl.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-amber-400 leading-tight';
-        subEl.textContent = 'OUTSIDE PRIME';
-        subEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-amber-400/80 leading-none mt-0.5 truncate';
+        card.className = baseDesktop + 'bg-slate-950/90 lg:bg-slate-950/85 border-slate-700';
+        titleEl.textContent = 'WAIT';
+        titleEl.className = 'text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-amber-400 leading-tight truncate';
+        subEl.textContent = 'LOCKOUT';
+        subEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-amber-400/80 leading-none mt-0.5 truncate';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
         return;
       }
 
       if (cvdConflict) {
-        card.className = 'pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-rose-500/50 rounded-lg px-2 py-1.5 shadow-lg';
-        titleEl.textContent = 'TRAP / SKIP';
-        titleEl.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-rose-400 leading-tight';
-        subEl.textContent = 'CVD FIGHTING PTB';
-        subEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-rose-400 leading-none mt-0.5 truncate';
+        card.className = baseDesktop + 'bg-slate-950/90 lg:bg-slate-950/85 border-rose-500/50';
+        titleEl.textContent = 'TRAP';
+        titleEl.className = 'text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-rose-400 leading-tight truncate';
+        subEl.textContent = 'CVD SPLIT';
+        subEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-rose-400 leading-none mt-0.5 truncate';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
         return;
       }
 
       if (points === 5 && coreAligned) {
-        card.className = 'pointer-events-auto bg-emerald-950/80 backdrop-blur-md border border-emerald-400 rounded-lg px-2 py-1.5 shadow-lg';
+        card.className = baseDesktop + 'bg-emerald-950/85 lg:bg-emerald-950/80 border-emerald-400';
         titleEl.textContent = `A+ (${sideLabel})`;
-        titleEl.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-emerald-300 leading-tight';
-        subEl.textContent = '5/5 ALL ALIGNED';
-        subEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-emerald-400 leading-none mt-0.5 truncate';
+        titleEl.className = 'text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-emerald-300 leading-tight truncate';
+        subEl.textContent = '5/5 ALIGNED';
+        subEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-emerald-400 leading-none mt-0.5 truncate';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/30 text-emerald-200';
       } else if (points === 4 && coreAligned) {
-        card.className = 'pointer-events-auto bg-emerald-950/60 backdrop-blur-md border border-emerald-500/70 rounded-lg px-2 py-1.5 shadow-lg';
+        card.className = baseDesktop + 'bg-emerald-950/65 lg:bg-emerald-950/60 border-emerald-500/70';
         titleEl.textContent = `A (${sideLabel})`;
-        titleEl.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-emerald-400 leading-tight';
-        subEl.textContent = '4/5 CONFLUENCE';
-        subEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-emerald-400 leading-none mt-0.5 truncate';
+        titleEl.className = 'text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-emerald-400 leading-tight truncate';
+        subEl.textContent = '4/5 STRONG';
+        subEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-emerald-400 leading-none mt-0.5 truncate';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
       } else if (points === 3 && coreAligned) {
-        card.className = 'pointer-events-auto bg-blue-950/60 backdrop-blur-md border border-blue-500/60 rounded-lg px-2 py-1.5 shadow-lg';
+        card.className = baseDesktop + 'bg-blue-950/65 lg:bg-blue-950/60 border-blue-500/60';
         titleEl.textContent = `B (${sideLabel})`;
-        titleEl.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-blue-300 leading-tight';
-        subEl.textContent = '3/5 CORE ONLY';
-        subEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-blue-400 leading-none mt-0.5 truncate';
+        titleEl.className = 'text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-blue-300 leading-tight truncate';
+        subEl.textContent = '3/5 CORE';
+        subEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-blue-400 leading-none mt-0.5 truncate';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300';
       } else {
-        card.className = 'pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-slate-700 rounded-lg px-2 py-1.5 shadow-lg';
-        titleEl.textContent = points <= 1 ? 'NO SETUP' : 'WEAK / SKIP';
-        titleEl.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-0.5 text-slate-400 leading-tight';
+        card.className = baseDesktop + 'bg-slate-950/90 lg:bg-slate-950/85 border-slate-700';
+        titleEl.textContent = 'SKIP';
+        titleEl.className = 'text-[11px] sm:text-sm font-extrabold tracking-tight mt-0.5 text-slate-400 leading-tight truncate';
         subEl.textContent = 'NEED CORE 3';
-        subEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-slate-500 leading-none mt-0.5 truncate';
+        subEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-slate-500 leading-none mt-0.5 truncate';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
       }
     }
@@ -490,8 +500,17 @@
 
         updatePTBLine();
         apply15mSectionMarkers();
-        chart.timeScale().fitContent();
-        requestAnimationFrame(draw15mVerticalLines);
+
+        // On mobile show last ~45 candles so 15m sections are crisp and readable; on desktop show ~110
+        const visibleBars = window.innerWidth < 640 ? 45 : 110;
+        if (candles.length > visibleBars) {
+          chart.timeScale().setVisibleLogicalRange({
+            from: candles.length - visibleBars,
+            to: candles.length + 3
+          });
+        } else {
+          chart.timeScale().fitContent();
+        }
         return true;
       } catch (err) {
         if (token === switchToken) {
@@ -686,7 +705,6 @@
           value: last.volume,
           color: last.close >= last.open ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'
         });
-        requestAnimationFrame(draw15mVerticalLines);
       }
 
       if (currentPTB !== null) {
@@ -699,16 +717,16 @@
         deltaEl.textContent = `${sign}${diff.toFixed(dec)} (${sign}${pct.toFixed(2)}%)`;
         if (diff > 0) {
           signalState.ptbDir = 1;
-          deltaEl.className = 'text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-emerald-400 leading-tight';
-          biasEl.textContent = 'ABOVE PTB (YES)';
-          biasEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-emerald-400 leading-none mt-0.5';
+          deltaEl.className = 'text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-emerald-400 leading-tight truncate';
+          biasEl.textContent = 'ABOVE PTB';
+          biasEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-emerald-400 leading-none mt-0.5 truncate';
           document.getElementById('sig-ptb').textContent = 'Above Strike (+YES)';
           document.getElementById('sig-ptb').className = 'font-semibold text-emerald-400';
         } else if (diff < 0) {
           signalState.ptbDir = -1;
-          deltaEl.className = 'text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-rose-400 leading-tight';
-          biasEl.textContent = 'BELOW PTB (NO)';
-          biasEl.className = 'text-[9px] font-semibold uppercase tracking-wider text-rose-400 leading-none mt-0.5';
+          deltaEl.className = 'text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-rose-400 leading-tight truncate';
+          biasEl.textContent = 'BELOW PTB';
+          biasEl.className = 'text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-rose-400 leading-none mt-0.5 truncate';
           document.getElementById('sig-ptb').textContent = 'Below Strike (-NO)';
           document.getElementById('sig-ptb').className = 'font-semibold text-rose-400';
         } else {
@@ -809,17 +827,17 @@
       cvdEl.textContent = `${sign}${roundCVD.toFixed(2)}`;
       if (roundCVD > 0) {
         signalState.cvdDir = 1;
-        cvdEl.className = 'text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-emerald-400 leading-tight';
+        cvdEl.className = 'text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-emerald-400 leading-tight truncate';
         sigCvd.textContent = `Buying (${sign}${roundCVD.toFixed(2)})`;
         sigCvd.className = 'font-semibold text-emerald-400';
       } else if (roundCVD < 0) {
         signalState.cvdDir = -1;
-        cvdEl.className = 'text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-rose-400 leading-tight';
+        cvdEl.className = 'text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-rose-400 leading-tight truncate';
         sigCvd.textContent = `Selling (${roundCVD.toFixed(2)})`;
         sigCvd.className = 'font-semibold text-rose-400';
       } else {
         signalState.cvdDir = 0;
-        cvdEl.className = 'text-xs sm:text-sm font-bold tabular-nums mt-0.5 text-slate-200 leading-tight';
+        cvdEl.className = 'text-[11px] sm:text-sm font-bold tabular-nums mt-0.5 text-slate-200 leading-tight truncate';
         sigCvd.textContent = 'Flat (0.00)';
         sigCvd.className = 'font-semibold text-slate-400';
       }
@@ -846,20 +864,20 @@
 
         if (secIntoRound < 120) {
           signalState.isPrimeWindow = false;
-          phaseEl.textContent = 'WAIT: FIRST 2M NOISE';
-          phaseEl.className = 'text-[9px] font-semibold text-amber-400 leading-none mt-0.5 truncate';
+          phaseEl.textContent = 'WAIT: 2M NOISE';
+          phaseEl.className = 'text-[8px] sm:text-[9px] font-semibold text-amber-400 leading-none mt-0.5 truncate';
           sigTime.textContent = 'Early Noise (Wait)';
           sigTime.className = 'font-semibold text-amber-400';
         } else if (secRemaining <= 120) {
           signalState.isPrimeWindow = false;
-          phaseEl.textContent = 'CUTOFF: FINAL 2M';
-          phaseEl.className = 'text-[9px] font-semibold text-rose-400 leading-none mt-0.5 truncate';
+          phaseEl.textContent = 'FINAL 2M LOCK';
+          phaseEl.className = 'text-[8px] sm:text-[9px] font-semibold text-rose-400 leading-none mt-0.5 truncate';
           sigTime.textContent = 'Cutoff Zone (Locked)';
           sigTime.className = 'font-semibold text-rose-400';
         } else {
           signalState.isPrimeWindow = true;
           phaseEl.textContent = 'PRIME WINDOW';
-          phaseEl.className = 'text-[9px] font-semibold text-emerald-400 leading-none mt-0.5 truncate';
+          phaseEl.className = 'text-[8px] sm:text-[9px] font-semibold text-emerald-400 leading-none mt-0.5 truncate';
           sigTime.textContent = 'Prime Window (Pass)';
           sigTime.className = 'font-semibold text-emerald-400';
         }
@@ -899,9 +917,9 @@
 
       document.querySelectorAll('.pair-btn').forEach(btn => {
         if (btn.dataset.pair === currentPair) {
-          btn.className = 'pair-btn px-2.5 py-1 text-xs font-semibold rounded bg-blue-600 text-white';
+          btn.className = 'pair-btn px-2 sm:px-2.5 py-1 text-xs font-semibold rounded bg-blue-600 text-white';
         } else {
-          btn.className = 'pair-btn px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700';
+          btn.className = 'pair-btn px-2 sm:px-2.5 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700';
         }
       });
 
